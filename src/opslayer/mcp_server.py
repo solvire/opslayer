@@ -119,6 +119,36 @@ def maintenance_restore_check(snapshot: str, target: str) -> dict:
 
 
 @mcp.tool()
+def s3_put(local: str, key: str | None = None) -> dict:
+    """Upload a local file to the ops S3 bucket."""
+    return operations.s3.put(local, key)
+
+
+@mcp.tool()
+def s3_get(key: str, local: str) -> dict:
+    """Download an S3 object to a local path."""
+    return operations.s3.get(key, local)
+
+
+@mcp.tool()
+def s3_ls(prefix: str = "") -> dict:
+    """List objects in the ops S3 bucket under a prefix."""
+    return operations.s3.ls(prefix)
+
+
+@mcp.tool()
+def s3_rm(key: str) -> dict:
+    """Delete an object from the ops S3 bucket."""
+    return operations.s3.rm(key)
+
+
+@mcp.tool()
+def s3_sync(local_dir: str, prefix: str = "", delete: bool = False) -> dict:
+    """Sync a local directory to S3, optionally deleting missing remote keys."""
+    return operations.s3.sync(local_dir, prefix, delete=delete)
+
+
+@mcp.tool()
 def network_dns_list(zone: str = "") -> dict:
     """List Route53 record sets for a zone."""
     return operations.networking.dns_records(zone)

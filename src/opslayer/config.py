@@ -35,6 +35,8 @@ _ATTR_BY_ENV = {
     "OPSLAYER_TRUENAS_HOST": "truenas_host",
     "OPSLAYER_DNS_ZONE": "dns_zone",
     "OPSLAYER_DNS_PROVIDER": "dns_provider",
+    "OPSLAYER_S3_BUCKET": "s3_bucket",
+    "OPSLAYER_AWS_REGION": "aws_region",
     "OPSLAYER_TUNNEL_PROVIDER": "tunnel_provider",
     "OPSLAYER_FRP_SERVER": "frp_server",
     "OPSLAYER_FRP_TOKEN": "frp_token",
@@ -69,6 +71,8 @@ class Config:
     truenas_host: str = ""
     dns_zone: str = ""
     dns_provider: str = "route53"
+    s3_bucket: str = ""
+    aws_region: str = "us-east-1"
     tunnel_provider: str = "frp"
     frp_server: str = ""
     frp_token: str = ""
