@@ -29,11 +29,23 @@ Design rules:
 
 Roadmap (next target: the dtac.io / fartemis migration) lives in `docs/roadmap.md`.
 
-## Install
+## Install (workstation convention - verified on wormhole 2026-11-04)
+
+Use `virtualenv`, NOT the stdlib `python3 -m venv` (it shipped a bug that
+produced a broken env). The venv lives in `env/` (repo convention - do NOT
+recreate it as `.venv/`). Python 3.12 (requires >=3.11).
 
 ```bash
+virtualenv --python=python3.12 env
+. env/bin/activate
 pip install -e ".[dev,mcp]"
+opslayer --help
 ```
+
+Only if `virtualenv` is missing: `pip install virtualenv` (or
+`sudo apt install python3-virtualenv`).
+
+Config comes from the repo-root `.env` automatically (see Secret hygiene below).
 
 ## Secret hygiene (public repo - non-negotiable)
 
