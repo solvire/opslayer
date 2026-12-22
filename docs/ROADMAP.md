@@ -58,24 +58,40 @@ The tunnel provider is the piece that makes "expose a new site" repeatable.
    OPSLAYER_OPS_HOST (per-host SSH user/key come from the SSH config).
    - Source: src/opslayer/operations/monitoring.py (beszel_sync is ops-host-only);
      src/opslayer/templates/beszel/.
-   - Motivated by: N-node rollout - the steps are identical except the arch.
+    - Motivated by: N-node rollout - the steps are identical except the arch.
+8. **[U] DNS provider: full record-type + multi-zone support** - the Route53
+   provider is A/AAAA/CNAME-only, single-zone, single-value, and mishandles the
+   zone apex. `upsert()` pins to `cfg.dns_zone` (`_zone_id(None)`) and appends
+   the zone to the name, so a record in a second zone lands under the wrong one;
+   the apex (`name == zone`) becomes `zone.zone`; and `ResourceRecords` holds a
+   single value. This blocks every non-web record: mail (MX, SPF/DKIM/DMARC TXT,
+   SRV, TLSA), any apex record, and multi-value sets. Add an optional `zone`
+   argument (and CLI flag), fix the apex case, accept explicit record types
+   beyond A/AAAA/CNAME, and accept multiple values per record. Widen the
+   least-privilege Route53 IAM policy to each zone it must manage.
+   - Source: src/opslayer/operations/dns/route53.py (infer_record_type; upsert
+     `_zone_id(None)`, the fqdn join, single-value ResourceRecords); cli.py
+     dns-upsert help.
+   - Motivated by: hosting mail for a second domain - the generated record set
+     (MX + SPF/DKIM/DMARC TXT + SRV, several at the apex) is exactly what the
+     provider cannot express.
 
 ## Quality of life
 
-8. **[Q] Fix MCP network_dns_list bug** - src/opslayer/mcp_server.py calls
+9. **[Q] Fix MCP network_dns_list bug** - src/opslayer/mcp_server.py calls
    `operations.networking.dns_records(zone)` but the function is `dns_list`
    (networking.py). The MCP DNS-List tool would AttributeError.
    - Source: src/opslayer/mcp_server.py:93 vs src/opslayer/operations/networking.py.
-9. **[Q] Centralize the frpc image ref** - `_IMAGE` is hardcoded in
+10. **[Q] Centralize the frpc image ref** - `_IMAGE` is hardcoded in
    operations/tunnel/frp.py; the build script says to bump the version there
    AND in opslayer together. Two sources of truth for one tag invites drift.
    - Source: src/opslayer/operations/tunnel/frp.py (image const).
-10. **[Q] Per-command `--json`** - `--json` is global-only (must precede the
+11. **[Q] Per-command `--json`** - `--json` is global-only (must precede the
    subcommand). A per-command attempt was reverted (a decorator cannot obscure
    the Typer callback signature). Nice-to-have: trailing `--json` per subcommand,
    done in a way that preserves Typer's signature introspection.
    - Source: src/opslayer/cli.py (global --json callback).
-11. **[Q] `cluster relocate` workflow** - the frpc default backend floats (a
+12. **[Q] `cluster relocate` workflow** - the frpc default backend floats (a
     k8s Service FQDN, not a pinned IP), so the tunnel survives node moves. But
     there is no one-command "drain a node, reschedule its workload pods to
     another" relocate. Multi-node makes this the relocation story.

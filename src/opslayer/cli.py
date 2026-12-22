@@ -17,6 +17,7 @@ monitor_app = typer.Typer(help="Cluster and service status.")
 nut_app = typer.Typer(help="UPS/power status.")
 cluster_app = typer.Typer(help="Node lifecycle.")
 maintenance_app = typer.Typer(help="Backups and drills.")
+s3_app = typer.Typer(help="S3 object storage.")
 events_app = typer.Typer(help="opslayer audit log.")
 app.add_typer(deploy_app, name="deploy")
 app.add_typer(network_app, name="network")
@@ -24,6 +25,7 @@ app.add_typer(monitor_app, name="monitor")
 app.add_typer(nut_app, name="nut")
 app.add_typer(cluster_app, name="cluster")
 app.add_typer(maintenance_app, name="maintenance")
+app.add_typer(s3_app, name="s3")
 app.add_typer(events_app, name="events")
 
 _json_state = {"enabled": False}
@@ -254,6 +256,40 @@ def maintenance_snapshots(limit: int = 10) -> None:
 @maintenance_app.command("restore-check")
 def maintenance_restore_check(snapshot: str, target: str) -> None:
     _output(operations.maintenance.restore_check(snapshot, target))
+
+
+@s3_app.command("put")
+def s3_put(local: str, key: str | None = typer.Argument(None)) -> None:
+    _output(operations.s3.put(local, key))
+
+
+@s3_app.command("get")
+def s3_get(key: str, local: str) -> None:
+    _output(operations.s3.get(key, local))
+
+
+@s3_app.command("ls")
+def s3_ls(prefix: str = typer.Argument("")) -> None:
+    _output(operations.s3.ls(prefix))
+
+
+@s3_app.command("rm")
+def s3_rm(key: str) -> None:
+    _output(operations.s3.rm(key))
+
+
+@s3_app.command("sync")
+def s3_sync(
+    local_dir: str,
+    prefix: str = typer.Argument(""),
+    delete: bool = typer.Option(False, "--delete", help="Delete remote keys missing locally."),
+) -> None:
+    _output(operations.s3.sync(local_dir, prefix, delete=delete))
+
+
+@s3_app.command("presign")
+def s3_presign(key: str, expires: int = 3600) -> None:
+    _output(operations.s3.presign(key, expires))
 
 
 @events_app.command("tail")

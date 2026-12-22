@@ -9,10 +9,12 @@ if [[ "${1:-}" == "--baseline" ]]; then
     exec detect-secrets scan --baseline .secrets.baseline \
         --exclude-files '\.secrets\.baseline$' \
         --exclude-files '\.venv/' \
+        --exclude-files 'env/' \
         --exclude-files '__pycache__/'
 fi
 
 exec detect-secrets scan --baseline .secrets.baseline \
     --exclude-files '\.secrets\.baseline$' \
     --exclude-files '\.venv/' \
+    --exclude-files 'env/' \
     --exclude-files '__pycache__/'

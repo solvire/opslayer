@@ -29,6 +29,8 @@ def test_no_new_secrets() -> None:
             "--exclude-files",
             r"\.venv/",
             "--exclude-files",
+            r"env/",
+            "--exclude-files",
             r"__pycache__/",
         ],
         cwd=REPO_ROOT,

@@ -1,3 +1,3 @@
 """Operation group exports."""
 
-from . import cluster, deploy, maintenance, monitoring, networking, nut, secrets  # noqa: F401
+from . import cluster, deploy, maintenance, monitoring, networking, nut, s3, secrets  # noqa: F401
