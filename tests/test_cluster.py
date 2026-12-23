@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from opslayer.operations import cluster
 from tests.framework.fakes import StubKubectl
 

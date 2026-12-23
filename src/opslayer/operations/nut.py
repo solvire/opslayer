@@ -7,9 +7,9 @@ raw values for anything unmodeled.
 
 from __future__ import annotations
 
+from .. import runners
 from ..config import Config
 from ..events import record
-from .. import runners
 
 # ups.status is a space-separated flag string; NUT defines these flags.
 _STATUS_FLAGS = {

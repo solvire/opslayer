@@ -9,8 +9,8 @@ OPSLAYER_TUNNEL_PROVIDER selects the backend; default frp.
 
 from __future__ import annotations
 
-from ..config import Config
 from .. import runners
+from ..config import Config
 from .dns import get_provider
 from .tunnel import get_provider as get_tunnel_provider
 

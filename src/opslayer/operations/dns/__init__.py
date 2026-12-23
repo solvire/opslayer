@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-_PROVIDERS: dict[str, type["DNSProvider"]] = {}
+_PROVIDERS: dict[str, type[DNSProvider]] = {}
 
 
 class DNSProvider(Protocol):

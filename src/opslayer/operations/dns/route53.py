@@ -18,6 +18,7 @@ import boto3
 
 from opslayer.config import Config
 from opslayer.events import record
+
 from . import register
 
 

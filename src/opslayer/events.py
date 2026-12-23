@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import socket
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 _EVENT_ROOT = Path(
@@ -15,7 +15,7 @@ _EVENT_ROOT = Path(
 
 def record(event: str, target: str, result: str, detail: dict | None = None) -> dict:
     entry = {
-        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
         "host": socket.gethostname(),
         "event": event,
         "target": target,

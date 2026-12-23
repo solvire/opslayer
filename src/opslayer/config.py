@@ -93,7 +93,7 @@ class Config:
     json_output: bool = False
 
     @classmethod
-    def load(cls) -> "Config":
+    def load(cls) -> Config:
         load_dotenv(_ENV_FILE, override=False)
         values: dict = {}
         for env_key, attr in _ATTR_BY_ENV.items():

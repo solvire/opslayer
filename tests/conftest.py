@@ -8,6 +8,10 @@ from typing import Any
 
 import pytest
 
+from opslayer import events
+from opslayer.operations import cluster, deploy, maintenance, monitoring, nut, s3, secrets
+from opslayer.operations.dns import route53
+from opslayer.operations.tunnel import frp
 from tests.framework.fakes import StubKubectl, StubRunner
 
 logger = logging.getLogger(__name__)
@@ -17,11 +21,11 @@ logger = logging.getLogger(__name__)
 def isolated_env(monkeypatch, tmp_path: Path) -> None:
     """Keep tests off the real filesystem.
 
-    Points OPSLAYER_EVENT_LOG at a temp path so the test suite never
-    reads or writes the operator's event log, and ensures no leftover
-    .env file in the test tmp dir changes Config.load() behavior.
+    Points _EVENT_ROOT at a temp path so the test suite never reads or
+    writes the operator's event log. The env var path is evaluated at
+    module load, so we monkeypatch the module-level constant directly.
     """
-    monkeypatch.setenv("OPSLAYER_EVENT_LOG", str(tmp_path / "events.jsonl"))
+    monkeypatch.setattr(events, "_EVENT_ROOT", tmp_path / "events.jsonl")
 
 
 @pytest.fixture()
@@ -42,7 +46,11 @@ def env_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 @pytest.fixture()
 def recorded_events(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """Record events instead of writing to the event log."""
+    """Record events instead of writing to the event log.
+
+    Patches events.record AND the module-level 'record' references in
+    every operation module that imports from ..events import record.
+    """
     recorded: list[dict[str, Any]] = []
 
     def fake_record(event: str, target: str, result: str, detail: dict | None = None) -> dict:
@@ -55,9 +63,12 @@ def recorded_events(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         recorded.append(entry)
         return entry
 
-    import opslayer.events as evmod
+    # Patch events.record for any callers that use the module reference
+    monkeypatch.setattr(events, "record", fake_record)
+    # Patch module-level imported references in every operation module
+    for mod in (cluster, deploy, maintenance, monitoring, nut, s3, secrets, route53, frp):
+        monkeypatch.setattr(mod, "record", fake_record, raising=False)
 
-    monkeypatch.setattr(evmod, "record", fake_record)
     return recorded
 
 
@@ -98,4 +109,14 @@ def stub_argocd(monkeypatch: pytest.MonkeyPatch) -> StubRunner:
 
     stub = StubRunner(default_output="ok")
     monkeypatch.setattr(rmod, "argocd", stub)
+    return stub
+
+
+@pytest.fixture()
+def stub_restic(monkeypatch: pytest.MonkeyPatch) -> StubRunner:
+    """Replace runners.restic with a StubRunner."""
+    import opslayer.runners as rmod
+
+    stub = StubRunner(default_output="ok")
+    monkeypatch.setattr(rmod, "restic", stub)
     return stub

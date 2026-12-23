@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-_PROVIDERS: dict[str, type["TunnelProvider"]] = {}
+_PROVIDERS: dict[str, type[TunnelProvider]] = {}
 
 
 class TunnelProvider(Protocol):

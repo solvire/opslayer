@@ -15,9 +15,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .. import runners
 from ..config import Config
 from ..events import record
-from .. import runners
 
 _TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 _ENV_RE = re.compile(r"\$\{?([A-Z0-9_]+)\}?")

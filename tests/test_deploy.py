@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from opslayer.operations import deploy
 from tests.framework.fakes import StubRunner
 

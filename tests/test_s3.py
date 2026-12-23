@@ -1,5 +1,5 @@
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -206,7 +206,7 @@ def test_ls_paginates(stub, events):
                     "Key": "pre/a.txt",
                     "Size": 1,
                     "ETag": '"aa"',
-                    "LastModified": datetime(2026, 1, 1, tzinfo=timezone.utc),
+                    "LastModified": datetime(2026, 1, 1, tzinfo=UTC),
                 }
             ]
         },

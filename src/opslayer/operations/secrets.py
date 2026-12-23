@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import runners
 from ..config import Config
 from ..events import record
-from .. import runners
 
 
 def encrypt_file(path: Path, *, in_place: bool = True) -> dict:
