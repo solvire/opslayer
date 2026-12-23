@@ -16,10 +16,35 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["fastmcp>=2.0"]
-dev = ["pytest>=8.0", "detect-secrets>=1.5.0"]
+dev = [
+    "pytest>=8.0",
+    "pytest-xdist>=3.0",
+    "pytest-cov>=5.0",
+    "detect-secrets>=1.5.0",
+    "ruff>=0.4.0",
+]
 
 [project.scripts]
 opslayer = "opslayer.cli:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/opslayer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --tb=short"
+markers = [
+    "mcp: tests requiring fastmcp (skipped when absent)",
+    "cli: CLI transport integration tests",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
